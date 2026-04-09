@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lend & Borrow Tracker</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="logo-mark" aria-label="Lend and Borrow logo">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="3" y="6" width="26" height="20" rx="10" class="logo-outer" />
+          <path d="M10 16h12" class="logo-line" />
+          <circle cx="13" cy="16" r="3" class="logo-dot lend" />
+          <circle cx="19" cy="16" r="3" class="logo-dot borrow" />
+        </svg>
+      </div>
+      <div class="app-titles">
+        <h1>Lend & Borrow</h1>
+        <p class="subtitle">Personal lending and borrowing tracker</p>
+      </div>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle dark mode"></button>
+    </header>
+
+    <nav class="tab-bar" aria-label="Primary">
+      <button class="tab-button is-active" data-tab="dashboard">Dashboard</button>
+      <button class="tab-button" data-tab="people">People</button>
+      <button class="tab-button" data-tab="transactions">Transactions</button>
+    </nav>
+
+    <main class="app-main">
+      <!-- Dashboard -->
+      <section id="tab-dashboard" class="tab-panel is-active" aria-label="Dashboard">
+        <div class="grid-dashboard">
+          <section class="card kpi-card">
+            <h2>Overview</h2>
+            <div class="kpi-grid">
+              <div class="kpi">
+                <p class="kpi-label">Total receivables</p>
+                <p class="kpi-value" id="kpi-receivables">₹0</p>
+              </div>
+              <div class="kpi">
+                <p class="kpi-label">Total payables</p>
+                <p class="kpi-value" id="kpi-payables">₹0</p>
+              </div>
+              <div class="kpi kpi-net">
+                <p class="kpi-label">Net outstanding</p>
+                <p class="kpi-value" id="kpi-net">₹0</p>
+                <p class="kpi-chip" id="kpi-net-label">All settled</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <header class="card-header">
+              <div>
+                <h2>Quick add transaction</h2>
+                <p class="card-subtitle">Fast entry for money you lent or borrowed</p>
+              </div>
+            </header>
+            <form id="quick-transaction-form" class="form-grid" autocomplete="off">
+              <label class="field">
+                <span>Person</span>
+                <select id="quick-person" required></select>
+                <p class="field-hint" id="quick-person-hint">Add people from the People tab first.</p>
+              </label>
+              <div class="field field-inline">
+                <label>
+                  <span>Type</span>
+                  <div class="segmented">
+                    <button type="button" class="segment is-selected" data-type="lent">I lent</button>
+                    <button type="button" class="segment" data-type="borrowed">I borrowed</button>
+                  </div>
+                  <input type="hidden" id="quick-type" value="lent" />
+                </label>
+              </div>
+              <label class="field">
+                <span>Amount</span>
+                <input id="quick-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" required />
+              </label>
+              <label class="field">
+                <span>Date</span>
+                <input id="quick-date" type="date" required />
+              </label>
+              <label class="field field-full">
+                <span>Note (optional)</span>
+                <input id="quick-note" type="text" maxlength="120" placeholder="Reason, mode of payment, etc." />
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Add transaction</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="card">
+            <header class="card-header">
+              <div>
+                <h2>Pending items</h2>
+                <p class="card-subtitle">All unsettled and partially settled transactions</p>
+              </div>
+            </header>
+            <div id="pending-list" class="list list-transactions" data-empty="No pending items. Everything is settled."></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- People -->
+      <section id="tab-people" class="tab-panel" aria-label="People">
+        <div class="panel-two-column">
+          <section class="card">
+            <header class="card-header">
+              <div>
+                <h2>People</h2>
+                <p class="card-subtitle">Everyone you lend or borrow money with</p>
+              </div>
+              <div class="people-summary">
+                <span id="people-count">0 people</span>
+              </div>
+            </header>
+            <div class="people-toolbar">
+              <label class="field field-grow">
+                <span class="sr-only">Search people</span>
+                <input id="people-search" type="search" placeholder="Search by name" />
+              </label>
+            </div>
+            <div id="people-list" class="list list-people" data-empty="No people yet. Add someone on the right."></div>
+          </section>
+
+          <section class="card">
+            <header class="card-header">
+              <div>
+                <h2>Add person</h2>
+                <p class="card-subtitle">Create a person once, then reuse them in any transaction</p>
+              </div>
+            </header>
+            <form id="person-form" class="form-vertical" autocomplete="off">
+              <label class="field">
+                <span>Name</span>
+                <input id="person-name" type="text" required maxlength="60" placeholder="Friend or family name" />
+              </label>
+              <label class="field">
+                <span>Details (optional)</span>
+                <input id="person-note" type="text" maxlength="120" placeholder="Phone, UPI ID, relationship, etc." />
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Add person</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <!-- Transactions -->
+      <section id="tab-transactions" class="tab-panel" aria-label="All transactions">
+        <div class="panel-two-column">
+          <section class="card">
+            <header class="card-header">
+              <div>
+                <h2>New transaction</h2>
+                <p class="card-subtitle">Log a new lending or borrowing entry</p>
+              </div>
+            </header>
+            <form id="transaction-form" class="form-grid" autocomplete="off">
+              <label class="field">
+                <span>Person</span>
+                <select id="txn-person" required></select>
+                <p class="field-hint" id="txn-person-hint">Add people from the People tab first.</p>
+              </label>
+              <div class="field field-inline">
+                <label>
+                  <span>Type</span>
+                  <div class="segmented" id="txn-type-group">
+                    <button type="button" class="segment is-selected" data-type="lent">I lent</button>
+                    <button type="button" class="segment" data-type="borrowed">I borrowed</button>
+                  </div>
+                  <input type="hidden" id="txn-type" value="lent" />
+                </label>
+              </div>
+              <label class="field">
+                <span>Amount</span>
+                <input id="txn-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" required />
+              </label>
+              <label class="field">
+                <span>Date</span>
+                <input id="txn-date" type="date" required />
+              </label>
+              <label class="field field-full">
+                <span>Note (optional)</span>
+                <input id="txn-note" type="text" maxlength="160" placeholder="Purpose, payment mode, etc." />
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save transaction</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="card">
+            <header class="card-header">
+              <div>
+                <h2>All transactions</h2>
+                <p class="card-subtitle">Searchable list with settlement status</p>
+              </div>
+              <div class="transactions-toolbar">
+                <label class="field field-grow">
+                  <span class="sr-only">Search transactions</span>
+                  <input id="txn-search" type="search" placeholder="Search by person or note" />
+                </label>
+                <label class="field field-inline">
+                  <span class="sr-only">Filter type</span>
+                  <select id="txn-filter">
+                    <option value="all">All</option>
+                    <option value="receivable">Receivables</option>
+                    <option value="payable">Payables</option>
+                    <option value="pending">Pending only</option>
+                    <option value="settled">Settled only</option>
+                  </select>
+                </label>
+              </div>
+            </header>
+            <div id="txn-list" class="list list-transactions" data-empty="No transactions yet."></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <!-- Person detail sheet -->
+    <aside id="person-sheet" class="sheet" aria-hidden="true" aria-label="Person details" role="dialog">
+      <div class="sheet-scrim" data-close-sheet></div>
+      <div class="sheet-body">
+        <header class="sheet-header">
+          <div class="sheet-title-group">
+            <button class="btn-icon" type="button" data-close-sheet aria-label="Close person details">
+              <span>&larr;</span>
+            </button>
+            <div>
+              <h2 id="sheet-name">Person</h2>
+              <p id="sheet-note" class="sheet-note"></p>
+            </div>
+          </div>
+          <div class="sheet-badge" id="sheet-badge"></div>
+        </header>
+        <section class="sheet-section sheet-kpis">
+          <div class="kpi small">
+            <p class="kpi-label">Net balance</p>
+            <p class="kpi-value" id="sheet-net">₹0</p>
+          </div>
+          <div class="kpi small">
+            <p class="kpi-label">They owe you</p>
+            <p class="kpi-value" id="sheet-receivable">₹0</p>
+          </div>
+          <div class="kpi small">
+            <p class="kpi-label">You owe them</p>
+            <p class="kpi-value" id="sheet-payable">₹0</p>
+          </div>
+        </section>
+        <section class="sheet-section">
+          <header class="sheet-section-header">
+            <h3>Transaction history</h3>
+          </header>
+          <div id="sheet-txns" class="list list-transactions" data-empty="No transactions with this person yet."></div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Settlement modal -->
+    <aside id="settlement-modal" class="modal" aria-hidden="true" role="dialog" aria-label="Record settlement">
+      <div class="modal-scrim" data-close-modal></div>
+      <div class="modal-body">
+        <header class="modal-header">
+          <h2>Settle transaction</h2>
+          <button class="btn-icon" type="button" data-close-modal aria-label="Close">
+            <span>&times;</span>
+          </button>
+        </header>
+        <section class="modal-section">
+          <div class="modal-summary">
+            <p id="settle-person" class="modal-person"></p>
+            <p id="settle-base" class="modal-base"></p>
+            <p id="settle-remaining" class="modal-remaining"></p>
+          </div>
+          <form id="settlement-form" class="form-vertical" autocomplete="off">
+            <label class="field">
+              <span>Settlement amount</span>
+              <input id="settle-amount" type="number" min="0" step="0.01" inputmode="decimal" required />
+              <p class="field-hint" id="settle-amount-hint"></p>
+            </label>
+            <label class="field">
+              <span>Date</span>
+              <input id="settle-date" type="date" required />
+            </label>
+            <label class="field">
+              <span>Note (optional)</span>
+              <input id="settle-note" type="text" maxlength="160" placeholder="UPI reference, cash, etc." />
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Save settlement</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
